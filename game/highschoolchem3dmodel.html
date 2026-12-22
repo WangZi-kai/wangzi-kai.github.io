@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>高中化学 3D 模型库 · 人教版（2019）</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/highschoolchem3dmodel.css" />
+</head>
+<body>
+<div id="boot" role="status" aria-live="polite"><div class="spin"></div><div>正在加载 3D 引擎与模型库…</div></div>
+
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <h1>高中化学 <span>3D</span> 模型库</h1>
+      <p>人教版（2019）· 五册分册 · 62 个模型</p>
+      <button id="side-close" class="side-close" type="button" aria-label="关闭目录">×</button>
+    </div>
+    <div class="side-tools">
+      <button id="expand-all" type="button">展开全部章节</button>
+      <button id="collapse-all" type="button" title="收起章节（保留当前模型所在章节，便于定位）">收起章节</button>
+      <button id="help-btn-side" class="side-help" type="button">使用说明</button>
+    </div>
+    <div class="nav" id="nav" aria-label="模型目录"></div>
+    <div class="side-foot"><span>必做 <b>51</b> · 选做 <b>11</b></span><span>v1.2</span></div>
+  </aside>
+  <div id="scrim"></div>
+
+  <main id="main">
+    <header id="topbar">
+      <button id="menu-btn" type="button" aria-label="打开目录" aria-controls="sidebar" aria-expanded="false">☰</button>
+      <div class="search-wrap">
+        <input id="search" type="search" autocomplete="off" aria-label="搜索模型，支持模型名、册、章、节、类型与常用别名" placeholder="搜索模型名、册、章、节或类型，例如：VSEPR、苯、均摊、手性">
+        <button id="search-clear" class="search-clear hidden" type="button" aria-label="清除搜索">×</button>
+      </div>
+      <div class="top-filters">
+        <select id="volume-filter" aria-label="按教材册筛选">
+          <option value="all">全部五册</option>
+        </select>
+        <select id="type-filter" aria-label="按模型类型筛选"></select>
+        <div id="result-count" role="status" aria-live="polite"></div>
+        <button id="reset-filters" class="hidden" type="button" title="清除搜索与所有筛选">清除筛选</button>
+      </div>
+      <button id="help-btn" type="button">使用说明</button>
+    </header>
+    <div id="typebar" role="group" aria-label="按模型类型筛选"></div>
+
+    <div id="workspace">
+      <section id="viewport" aria-label="3D 模型视图">
+        <div id="canvas-wrap"></div>
+        <div id="empty-state" class="hidden" role="status">从左侧选择一个模型开始</div>
+        <div id="toolbar" role="group" aria-label="3D 视图控制">
+          <button class="tool active" id="btn-rotate" type="button" title="暂停自动旋转" aria-label="暂停自动旋转" aria-pressed="true"><span class="ico" aria-hidden="true">⟳</span><span class="txt">暂停旋转</span></button>
+          <button class="tool" id="btn-reset" type="button" title="重置视角（R）" aria-label="重置视角"><span class="ico" aria-hidden="true">⟲</span><span class="txt">重置视角</span></button>
+          <button class="tool" id="btn-focus" type="button" title="放大模型，隐藏侧栏和知识卡（F）" aria-label="放大模型" aria-pressed="false"><span class="ico" aria-hidden="true">⛶</span><span class="txt">放大模型</span></button>
+          <button class="tool active" id="btn-labels" type="button" title="隐藏标签" aria-label="隐藏标签" aria-pressed="true"><span class="ico" aria-hidden="true">Aa</span><span class="txt">隐藏标签</span></button>
+          <button class="tool active" id="btn-lone" type="button" title="隐藏孤对电子" aria-label="隐藏孤对电子" aria-pressed="true"><span class="ico" aria-hidden="true">◌</span><span class="txt">隐藏孤对</span></button>
+          <button class="tool active" id="btn-vsepr" type="button" title="隐藏 VSEPR 电子对骨架" aria-label="隐藏 VSEPR 电子对骨架" aria-pressed="true"><span class="ico" aria-hidden="true">⬡</span><span class="txt">隐藏骨架</span></button>
+          <button class="tool" id="btn-count" type="button" title="晶胞均摊法" aria-label="晶胞均摊法" aria-pressed="false"><span class="ico" aria-hidden="true">∑</span><span class="txt">均摊法</span></button>
+        </div>
+        <div id="demo-bar" class="hidden" role="group" aria-label="演示控制">
+          <span class="demo-title">演示</span>
+          <span class="demo-flag" title="演示只表示结构关系或过程方向，不代表真实时间尺度或反应机理">示意</span>
+          <button id="demo-play" class="demo-btn" type="button" title="播放 / 暂停演示" aria-label="暂停演示">⏸</button>
+          <button id="demo-reset" class="demo-btn" type="button" title="重置演示" aria-label="重置演示">↺</button>
+          <div id="demo-controls"></div>
+          <div id="demo-note" class="demo-note hidden"></div>
+        </div>
+        <div id="hint">拖动旋转 · 滚轮/双指缩放 · 右键/双指平移</div>
+        <div id="legend" aria-hidden="true"></div>
+        <div id="count-card" class="hidden" role="region" aria-label="晶胞均摊法面板">
+          <div class="cc-head">
+            <h4>晶胞均摊法 · 逐步演示</h4>
+            <div class="cc-actions">
+              <button class="primary" id="cc-demo" type="button">▶ 均摊法演示</button>
+              <button id="cc-sum" type="button">汇总</button>
+              <button id="cc-reset" type="button">重置</button>
+              <button class="cc-close" id="cc-close" type="button" aria-label="关闭均摊法面板">×</button>
+            </div>
+          </div>
+          <div class="cc-tip" id="cc-tip">点击「▶ 均摊法演示」，逐位置查看“共用晶胞数 → 贡献分数 → 实际数目”。</div>
+          <div class="cc-body" id="cc-body" aria-live="polite">尚未开始演示。</div>
+        </div>
+      </section>
+
+      <aside id="info-panel" aria-label="模型信息卡" aria-labelledby="info-title">
+        <div class="info-kicker" id="info-kicker">MODEL</div>
+        <div class="info-head">
+          <h2 class="info-title" id="info-title" aria-live="polite">正在载入…</h2>
+          <span class="card-tag">知识卡</span>
+        </div>
+        <div class="info-source" id="info-source"></div>
+        <div class="badges" id="info-badges"></div>
+        <div class="info-note hidden" id="info-note"></div>
+        <div class="params" id="info-params"></div>
+        <div class="info-diagram hidden" id="info-diagram"></div>
+        <div class="pitfall" id="info-pitfall"><strong>最易出错</strong><span></span></div>
+        <div class="examples hidden" id="info-examples">
+          <div class="ex-label">切换实例</div>
+          <div class="example-row" id="example-row"></div>
+        </div>
+        <div class="links" id="info-links"></div>
+        <div class="info-section-title">操作提示</div>
+        <div class="info-note" style="background:#f8fbff;border-color:#e2ebf8;color:#4b5f7e">
+          拖动旋转、滚轮缩放、右键平移。工具栏可暂停旋转、重置视角、隐藏标签；分子模型可隐藏孤对电子（VSEPR 模型隐藏孤对后自动落到分子构型，键角保持约 107° / 约 105°）；VSEPR 模型可隐藏电子对骨架；晶胞模型可打开均摊法。带“演示”条的模型可在左上角播放/暂停、重置并切换过程变量。<b>课堂放大：点工具栏“放大模型”或按 F，隐藏目录和知识卡，只保留大画布；再按 F / Esc 退出。</b><br>键盘：<b>←/→</b> 切换模型，<b>R</b> 重置视角，<b>F</b> 放大模型，<b>空格</b> 播放/暂停演示，<b>Esc</b> 关闭弹窗/目录。手机：单指旋转、双指缩放/平移。
+        </div>
+      </aside>
+    </div>
+
+    <details id="checklist">
+      <summary>知识自查（38 项）· 点击展开逐项核对</summary>
+      <div class="cl-body">
+        <div class="cl-grid" id="cl-grid"></div>
+        <div class="cl-note">说明：清单层已把这些约束写入模型参数与视图；成品中仍需逐项点击核验。勾选状态只保存在当前浏览器。</div>
+      </div>
+    </details>
+  </main>
+</div>
+
+<div id="modal-back" class="hidden">
+  <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button class="modal-close" id="modal-close" type="button">关闭</button>
+    <h3 id="modal-title">使用说明</h3>
+    <p>这是一个单文件、无需后端、无需构建工具的课堂演示模型库。Three.js 已内联在 HTML 中，双击即可打开，断网也能用。</p>
+    <h4>导航与搜索</h4>
+    <ul>
+      <li>左侧固定五册：必修第一册、必修第二册、选择性必修1、选择性必修2、选择性必修3，顺序不变。</li>
+      <li>三级结构：教材册 → 章 → 节/模型；模型卡片标题含“册—章—节—模型名”。</li>
+      <li>顶部搜索支持模型名、册、章、节、类型；类型筛选条支持 VSEPR/分子构型、杂化轨道、晶胞/晶体、金属堆积、有机立体、配合物、氢键等。</li>
+      <li>跨册关联只做链接：点击“关联：见……”会跳到主模型，不在本册重复建模。</li>
+    </ul>
+    <h4>3D 视图</h4>
+    <ul>
+      <li>自动旋转/暂停、重置视角、放大模型、显示/隐藏标签、显示/隐藏孤对电子（分子模型）、显示/隐藏 VSEPR 电子对骨架（VSEPR 模型）、晶胞均摊法。</li>
+      <li>课堂演示时点“放大模型”或按 <span class="kbd">F</span>，隐藏目录与知识卡，只保留模型画布；再按 <span class="kbd">F</span> 或 <span class="kbd">Esc</span> 退出。适合希沃白板/投影。</li>
+      <li>VSEPR 模型里“隐藏孤对”= 只看分子构型：NH₃ 固定约 107°、H₂O 固定约 105°，不会再回到理想的 109°28′。</li>
+      <li>晶胞模型：点击粒子查看“顶点/棱心/面心/体心”的共用数与贡献分数，再点“汇总粒子数”。</li>
+      <li>键盘 <span class="kbd">←</span> <span class="kbd">→</span> 可在当前筛选结果中切换模型；<span class="kbd">R</span> 重置视角；<span class="kbd">F</span> 放大模型；空格播放 / 暂停演示；<span class="kbd">Esc</span> 关闭使用说明、侧栏、放大模式或底部自查。</li>
+    </ul>
+    <h4>演示与过程变量</h4>
+    <ul>
+      <li>43 个模型带“演示”条，可播放 / 暂停、重置，并用开关、切换器或滑块改变过程状态。</li>
+      <li>包括：胶体的溶液 / 胶体 / 浊液三层同时对照与三条丁达尔光路（可调胶体粒径观察散射强弱），原电池的盐桥 / 阴离子交换膜（阴膜）/ 断开切换与 SO₄²⁻ 迁移、Zn²⁺/Cu²⁺ 不混合及浓度条，电解池通电 / 断电与气泡，钢铁吸氧 / 析氢腐蚀与水膜厚度，甲烷逐步取代，双键旋转锁定，手性叠加，杂化前后（含未杂化 p 中的单电子），VSEPR → 分子（NH₃ / H₂O 固定为约 107° / 约 105°），金属抽层，晶胞拆解，石墨层间滑动，SiO₂ 网络片段与四面体骨架，苯的大 π 键开关，C₆₀ 单分子 / 晶胞 / 抽层（均摊法与其它晶胞一致），乙酸乙酯酸性 / 碱性水解（同一组原子连续断键/成键，模型不中途淡出），加聚的 π 键打开与链段增长（端基在括号外），缩聚的脱 —OH / 脱 —H、脱水与成键（括号内为重复单元、端基在括号外），氢键形成，超分子客离子进入等。</li>
+      <li>演示只表示结构关系或过程方向，不是真实时间、速率或反应机理；不提供任意键角 / 晶胞参数滑块，苯不提供单双键交替。</li>
+    </ul>
+    <h4>已知限制</h4>
+    <ul>
+      <li>所有模型是高中教材口径的示意/球棍模型，不是量子化学计算或晶体学精修结果；键长、原子半径按显示需要缩放，不用于定量测量。</li>
+      <li>标注“示意”的模型（配合物、蛋白质、核酸、胶体、C₆₀ 分子堆积、部分晶体取向等）不冒充精确结构；教材未给精确值的键角写“约”。</li>
+      <li>Three.js 已内联在 HTML 中，不依赖 CDN；拷贝单个 HTML 文件即可在校内网或无网电脑使用。</li>
+      <li>窄屏（&lt;980px）侧栏变为抽屉；手机端工具栏移到画布下方，单指旋转、双指缩放/平移。建议 1366×768 及以上投影使用。</li>
+    </ul>
+    <h4>知识口径</h4>
+    <p>VSEPR 模型与分子构型分开显示：含孤对的 VSEPR 模型标理想键角 109°28′，分子构型固定标 NH₃ 约 107°、H₂O 约 105°；关掉“孤对电子”只切到分子构型，键角不会变回 109°28′。杂化轨道只用于 σ 键/孤对，sp²/sp 显示未杂化 p 轨道，C₂H₂ 的 p_y、p_z 用 ↑ 标出各 1 个单电子（BeCl₂ 中 Be 的 2p 为空）。苯不画单双键交替，大 π 键可开关。原电池的盐桥与阴离子交换膜（阴膜）都能闭合回路、平衡电荷，但阴膜只允许阴离子通过：SO₄²⁻ 由 CuSO₄ 侧进入 ZnSO₄ 侧，Zn²⁺、Cu²⁺ 不穿膜混合；若用阳膜会使 Zn²⁺、Cu²⁺ 等金属阳离子迁移混合。SiO₂ 表示 Si∶O = 1∶2 的原子个数比，不是单个分子。电解 CuCl₂ 时 Cu²⁺ 蓝色、Cl⁻ 无色、Cl₂ 黄绿色、析出 Cu 红色。立方晶胞均摊按顶点 1/8、棱 1/4、面心 1/2、体心 1；六方最密 ABAB…、面心立方最密 ABCABC…；体心立方不是最密堆积（68%）；六方最密与面心立方 3D 模型均按相邻原子相切的真实半径显示；面心立方核间距 2r = √2a/2。</p>
+  </div>
+</div>
+
+<div id="err" role="alert"><span id="err-text"></span><button id="err-close" type="button" aria-label="关闭提示">×</button></div>
+
+<script src="/js/highschoolchem3dmodel/three.js"></script>
+<script src="/js/highschoolchem3dmodel/OrbitControls.js"></script>
+<script src="/js/highschoolchem3dmodel/CSS2DRenderer.js"></script>
+
+<script src="/js/highschoolchem3dmodel/data.js"></script>
+<script src="/js/highschoolchem3dmodel/model.js"></script>
+<script src="/js/highschoolchem3dmodel/app.js"></script>
+</body>
+</html>
